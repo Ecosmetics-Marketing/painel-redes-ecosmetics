@@ -3,11 +3,24 @@
   "fuso_horario": "America/Sao_Paulo",
   "dias_de_posts": 90,
   "perfis": [
-    { "nome": "Oficial",   "ig_id": "PREENCHER_ID_INSTAGRAM_OFICIAL" },
-    { "nome": "Store",     "ig_id": "PREENCHER_ID_INSTAGRAM_STORE" },
-    { "nome": "Education", "ig_id": "PREENCHER_ID_INSTAGRAM_EDUCATION" }
+    {
+      "nome": "Oficial",
+      "usuario": "ecosmeticsoficial"
+    },
+    {
+      "nome": "Store",
+      "usuario": "ecosmetics.store"
+    },
+    {
+      "nome": "Education",
+      "usuario": "ecosmeticseducation"
+    }
   ],
   "metas": [
-    { "perfil": "Oficial", "seguidores": 260000, "prazo": "2027-01-31" }
+    {
+      "perfil": "Oficial",
+      "seguidores": 260000,
+      "prazo": "2027-01-31"
+    }
   ]
 }
