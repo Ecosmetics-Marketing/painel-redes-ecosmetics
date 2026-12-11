@@ -8,7 +8,9 @@ Variáveis de ambiente (cadastradas como Secrets no GitHub):
 
 Uso:
   python scripts/extrair.py            -> coleta o dia anterior e atualiza tudo
-  python scripts/extrair.py --listar   -> lista as contas de Instagram que o token enxerga (para preencher o config.json)
+  python scripts/extrair.py --listar   -> lista as contas de Instagram que o token enxerga
+
+Os perfis são encontrados automaticamente pelo @ informado em "usuario" no config.json.
 """
 
 import json
@@ -71,6 +73,21 @@ def listar_contas():
             print(f"@{ig.get('username')}  ->  ig_id: {ig['id']}   (Página: {pagina['name']})")
     if not dados.get("data"):
         print("Nenhuma Página encontrada. Confira se as Páginas foram atribuídas ao Usuário do Sistema.")
+
+
+def mapa_contas():
+    """@usuario -> ig_id de todas as contas de Instagram que o token enxerga."""
+    mapa, params, caminho = {}, dict(fields="name,instagram_business_account{id,username}", limit=100), "me/accounts"
+    while True:
+        d = get(caminho, **params)
+        for pagina in d.get("data", []):
+            ig = pagina.get("instagram_business_account")
+            if ig and ig.get("username"):
+                mapa[ig["username"].lower()] = ig["id"]
+        nxt = d.get("paging", {}).get("cursors", {}).get("after")
+        if not nxt or not d.get("paging", {}).get("next"):
+            return mapa
+        params["after"] = nxt
 
 
 def metricas_conta(ig_id, inicio, fim):
@@ -160,10 +177,14 @@ def main():
     desde_posts = hoje - timedelta(days=int(CONFIG.get("dias_de_posts", 90)))
 
     diario, posts = [], []
+    contas = mapa_contas()
+    print("Contas de Instagram encontradas: " + ", ".join("@" + u for u in sorted(contas)))
     for perfil in CONFIG["perfis"]:
-        nome, ig_id = perfil["nome"], perfil["ig_id"]
-        if ig_id.startswith("PREENCHER"):
-            print(f"Pulando {nome}: preencha o ig_id no config.json")
+        nome = perfil["nome"]
+        usuario = perfil.get("usuario", "").lstrip("@").lower()
+        ig_id = perfil.get("ig_id") or contas.get(usuario)
+        if not ig_id:
+            print(f"Pulando {nome}: @{usuario} não foi encontrado entre as contas liberadas para o token.")
             continue
         print(f"Coletando {nome}…")
         conta = get(ig_id, fields="username,followers_count,follows_count,media_count")
