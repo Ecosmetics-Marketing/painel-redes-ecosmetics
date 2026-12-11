@@ -33,7 +33,7 @@ COLUNAS_DIARIO = ["data", "perfil", "seguidores", "seguindo", "total_posts",
                   "visitas_perfil", "curtidas", "comentarios", "compartilhamentos", "salvos"]
 COLUNAS_POSTS = ["perfil", "id", "data", "tipo", "legenda", "link",
                  "curtidas", "comentarios", "alcance", "visualizacoes",
-                 "salvos", "compartilhamentos", "interacoes"]
+                 "salvos", "compartilhamentos", "interacoes", "seguidores_ganhos"]
 
 # métrica da conta na API -> coluna na planilha
 METRICAS_CONTA = {
@@ -53,6 +53,7 @@ METRICAS_POST = {
     "saved": "salvos",
     "shares": "compartilhamentos",
     "total_interactions": "interacoes",
+    "follows": "seguidores_ganhos",  # a Meta só fornece para posts de feed (imagem/carrossel), não para Reels
 }
 
 
@@ -198,14 +199,13 @@ def main():
     planilha = abrir_planilha()
     hist = mesclar(aba(planilha, "diario", COLUNAS_DIARIO), COLUNAS_DIARIO, diario, ["data", "perfil"])
     todos_posts = mesclar(aba(planilha, "posts", COLUNAS_POSTS), COLUNAS_POSTS, posts, ["perfil", "id"])
-    limite = desde_posts.strftime("%Y-%m-%d")
 
     saida = {
         "atualizado_em": datetime.now(TZ).isoformat(timespec="minutes"),
         "perfis": [p["nome"] for p in CONFIG["perfis"]],
         "metas": CONFIG.get("metas", []),
         "diario": hist,
-        "posts": [p for p in todos_posts if str(p.get("data", "")) >= limite],
+        "posts": todos_posts,  # histórico completo, para o Top 3 de cada mês
     }
     destino = RAIZ / "docs" / "data.json"
     destino.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding="utf-8")
